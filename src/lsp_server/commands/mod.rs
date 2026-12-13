@@ -47,6 +47,12 @@ impl LspCommand {
 
 impl LspServer {
     pub fn send(&mut self, command: LspCommand) -> anyhow::Result<()> {
+        self.app_sender
+            .send(crate::event::Event::Info(match &command {
+                LspCommand::Request(r) => r.method.clone(),
+                LspCommand::Response(r) => "response".to_string(),
+                LspCommand::Notification(n) => n.method.clone(),
+            }))?;
         let str = command.serialize()?;
         write!(self.writer, "Content-Length: {}\r\n\r\n", str.len())?;
         self.writer.write_all(str.as_bytes())?;

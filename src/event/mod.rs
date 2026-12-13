@@ -111,11 +111,10 @@ impl App {
                 }
             }
             "semtoks" => {
-                if let Some(((lsp_con, cursor), doc)) = self
+                if let Some((lsp_con, doc)) = self
                     .editor
                     .lsp_connections
                     .first()
-                    .zip(self.editor.cursor)
                     .zip(self.editor.buffers.first_entry())
                 {
                     let uri = doc.get().file.uri().unwrap();

@@ -17,6 +17,7 @@ mod editor;
 mod event;
 mod keys;
 mod lsp_server;
+mod rendering;
 
 struct Context<'e> {
     editor: &'e mut Editor,

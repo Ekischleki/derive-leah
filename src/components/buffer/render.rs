@@ -1,4 +1,4 @@
-use std::rc::Rc;
+use std::{ops::RangeInclusive, rc::Rc};
 
 use lsp_types::{SemanticToken, SemanticTokenType};
 use ratatui::{
@@ -35,7 +35,6 @@ impl TextBuffer {
         semantic_tokens: Rc<Vec<SemanticToken>>,
     ) {
         let mut semantic_token_index = 0usize;
-        let mut semantic_token_length = 0usize;
 
         let max_line_num = (area.height as usize + self.scroll.y + 1).ilog10() as usize;
         let rope = self.get_rope(ctx).unwrap();
@@ -52,13 +51,47 @@ impl TextBuffer {
             let line_num = index + self.scroll.y + 1;
             let line_num_spacing = " ".repeat(max_line_num - line_num.ilog10() as usize);
             if let Some(line) = line {
-                let line = line.to_string();
-                let mut spans = vec![Span::raw(format!(" {line_num_spacing}{line_num}   ",))];
-                for (word, color) in
-                    prepare_string(line, &mut semantic_token_index, &semantic_tokens)
-                {
-                    spans.push(Span::styled(word, Style::new().fg(color)));
+                let mut line = line.to_string();
+                let mut spans = vec![Span::raw(format!(" {line_num_spacing}{line_num}   "))];
+
+                let mut pos = 0;
+                loop {
+                    let Some(semantic_token) = semantic_tokens.get(semantic_token_index) else {
+                        break;
+                    };
+                    if semantic_token.delta_line > 0 {
+                        break;
+                    }
+
+                    let Some(str) = line.get(pos..pos + semantic_token.length as usize) else {
+                        break;
+                    };
+                    pos += semantic_token.length as usize;
+                    spans.push(Span::styled(
+                        str,
+                        Style::new().fg(match_token_to_color(u32_to_token(
+                            semantic_token.token_type,
+                        ))),
+                    ));
+                    if let Some(nst) = semantic_tokens.get(semantic_token_index + 1) {
+                        if nst.delta_line == 0 && semantic_token.length < nst.delta_start {
+                            let len = nst.delta_start - semantic_token.length;
+                            let str = line.get(pos..pos + len as usize).unwrap();
+                            spans.push(Span::raw(str));
+                            pos += len as usize;
+                        }
+                    }
+                    semantic_token_index += 1;
+
+                    // if next token.delta_start = prev token.lenght
+                    // get token
+                    // set progress
+
+                    // else
+                    // set d = next token.delta_start - prev token.lenght
+                    // render progress..progress+d
                 }
+
                 Paragraph::new(Line::from(spans)).render(area, buffer);
             }
         }
@@ -107,22 +140,7 @@ impl TextBuffer {
     }
 }
 
-fn prepare_string(
-    mut line: String,
-    index: &mut usize,
-    semantic_tokens: &Rc<Vec<SemanticToken>>,
-) -> Vec<(String, Color)> {
-    let mut buf = vec![];
-    while !line.is_empty() {
-        let semantic_token = semantic_tokens[*index];
-        let color = match_token_to_color(u32_to_token(semantic_token.token_type));
-        let (head, tail) = line.split_at(semantic_token.length as usize);
-        buf.push((head.to_string(), color));
-        line = tail.to_string();
-        *index += 1;
-    }
-    buf
-}
+fn eval_semantic_tokens(semantic_tokens: Rc<Vec<SemanticToken>>) {}
 
 fn match_token_to_color(token: SemanticTokenType) -> Color {
     match token.as_str() {
