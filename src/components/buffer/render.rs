@@ -1,4 +1,4 @@
-use std::{ops::RangeInclusive, rc::Rc};
+use std::rc::Rc;
 
 use lsp_types::{SemanticToken, SemanticTokenType};
 use ratatui::{
@@ -34,67 +34,74 @@ impl TextBuffer {
         ctx: &mut Context,
         semantic_tokens: Rc<Vec<SemanticToken>>,
     ) {
-        let mut semantic_token_index = 0usize;
-
         let max_line_num = (area.height as usize + self.scroll.y + 1).ilog10() as usize;
         let rope = self.get_rope(ctx).unwrap();
+
+        let mut token_iter = semantic_tokens.iter().peekable();
+        let mut current_line_idx = 0usize; // tracks delta_line progression across document lines
+        let mut last_token_start = 0usize;
 
         for (index, line) in (0..area.height as usize)
             .map(|i| rope.get_line(i + self.scroll.y))
             .enumerate()
         {
-            let area = Rect {
+            let line_area = Rect {
                 y: area.y + index as u16,
                 height: 1,
                 ..area
             };
             let line_num = index + self.scroll.y + 1;
-            let line_num_spacing = " ".repeat(max_line_num - line_num.ilog10() as usize);
-            if let Some(line) = line {
-                let mut line = line.to_string();
-                let mut spans = vec![Span::raw(format!(" {line_num_spacing}{line_num}   "))];
+            let pad = max_line_num.saturating_sub(line_num.ilog10() as usize);
+            let mut spans = vec![Span::raw(format!(" {}{}   ", " ".repeat(pad), line_num))];
 
-                let mut pos = 0;
-                loop {
-                    let Some(semantic_token) = semantic_tokens.get(semantic_token_index) else {
-                        break;
-                    };
-                    if semantic_token.delta_line > 0 {
+            if let Some(line) = line {
+                let line_str = line.to_string();
+                let mut cursor = 0usize;
+
+                while let Some(tok) = token_iter.peek() {
+                    let delta_line = tok.delta_line as usize;
+                    let next_line = current_line_idx + delta_line;
+
+                    if next_line > index + self.scroll.y {
                         break;
                     }
 
-                    let Some(str) = line.get(pos..pos + semantic_token.length as usize) else {
-                        break;
+                    let tok = token_iter.next().unwrap();
+                    let tok_start = if delta_line > 0 {
+                        current_line_idx = next_line;
+                        tok.delta_start as usize
+                    } else {
+                        last_token_start + tok.delta_start as usize
                     };
-                    pos += semantic_token.length as usize;
-                    spans.push(Span::styled(
-                        str,
-                        Style::new().fg(match_token_to_color(u32_to_token(
-                            semantic_token.token_type,
-                        ))),
-                    ));
-                    if let Some(nst) = semantic_tokens.get(semantic_token_index + 1) {
-                        if nst.delta_line == 0 && semantic_token.length < nst.delta_start {
-                            let len = nst.delta_start - semantic_token.length;
-                            let str = line.get(pos..pos + len as usize).unwrap();
-                            spans.push(Span::raw(str));
-                            pos += len as usize;
+                    last_token_start = tok_start;
+
+                    let tok_len = tok.length as usize;
+                    let tok_end = tok_start.saturating_add(tok_len);
+
+                    if tok_start > cursor && tok_start <= line_str.len() {
+                        if let Some(gap) = line_str.get(cursor..tok_start) {
+                            spans.push(Span::raw(gap.to_string()));
                         }
                     }
-                    semantic_token_index += 1;
 
-                    // if next token.delta_start = prev token.lenght
-                    // get token
-                    // set progress
-
-                    // else
-                    // set d = next token.delta_start - prev token.lenght
-                    // render progress..progress+d
+                    if let Some(text) = line_str.get(tok_start..tok_end.min(line_str.len())) {
+                        let style =
+                            Style::new().fg(match_token_to_color(u32_to_token(tok.token_type)));
+                        spans.push(Span::styled(text.to_string(), style));
+                        cursor = cursor.max(tok_end.min(line_str.len()));
+                    }
                 }
 
-                Paragraph::new(Line::from(spans)).render(area, buffer);
+                if cursor < line_str.len() {
+                    if let Some(tail) = line_str.get(cursor..) {
+                        spans.push(Span::raw(tail.to_string()));
+                    }
+                }
             }
+
+            Paragraph::new(Line::from(spans)).render(line_area, buffer);
         }
+
         self.update_last_pos(Rect {
             x: area.x + max_line_num as u16 + 5,
             ..area
@@ -139,8 +146,6 @@ impl TextBuffer {
         self.update_app_cursor(ctx);
     }
 }
-
-fn eval_semantic_tokens(semantic_tokens: Rc<Vec<SemanticToken>>) {}
 
 fn match_token_to_color(token: SemanticTokenType) -> Color {
     match token.as_str() {

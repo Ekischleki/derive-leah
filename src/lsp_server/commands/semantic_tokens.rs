@@ -1,5 +1,5 @@
 use lsp_types::{
-    Position, SemanticToken, SemanticTokensParams, SemanticTokensRangeParams, Uri,
+    Position, SemanticTokensParams, SemanticTokensRangeParams, Uri,
     request::{Request, SemanticTokensFullRequest, SemanticTokensRangeRequest},
 };
 

@@ -1,9 +1,6 @@
 use anyhow::Context;
-use lsp_types::{
-    Position,
-    request::{
-        HoverRequest, Initialize, Request, SemanticTokensFullRequest, SemanticTokensRangeRequest,
-    },
+use lsp_types::request::{
+    HoverRequest, Initialize, Request, SemanticTokensFullRequest, SemanticTokensRangeRequest,
 };
 use serde_json::Value;
 

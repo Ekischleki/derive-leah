@@ -50,7 +50,7 @@ impl LspServer {
         self.app_sender
             .send(crate::event::Event::Info(match &command {
                 LspCommand::Request(r) => r.method.clone(),
-                LspCommand::Response(r) => "response".to_string(),
+                LspCommand::Response(_) => "response".to_string(),
                 LspCommand::Notification(n) => n.method.clone(),
             }))?;
         let str = command.serialize()?;

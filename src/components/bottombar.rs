@@ -101,9 +101,14 @@ impl UIComponentTrait for BottomBar {
                     position, scroll, ..
                 }) = ctx.editor.cursor
                 {
-                    Paragraph::new(format!("{}:{}", position.x, position.y as usize + scroll))
-                        .right_aligned()
-                        .render(area, buffer);
+                    Paragraph::new(format!(
+                        "{} - {}:{}",
+                        scroll,
+                        position.x,
+                        position.y as usize + scroll
+                    ))
+                    .right_aligned()
+                    .render(area, buffer);
                 }
             }
             BottomBarTask::Search => {
