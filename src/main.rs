@@ -5,7 +5,7 @@ use ratatui::{
 };
 
 use crate::{
-    components::{bottombar, buffer, logview::LogView, topbar},
+    components::{bottombar, logview::LogView, topbar},
     compositor::{ComponentPosition, Compositor},
     editor::{Cursor, Editor},
     event::Event,
@@ -18,6 +18,7 @@ mod event;
 mod keys;
 mod lsp_server;
 mod rendering;
+mod utils;
 
 struct Context<'e> {
     editor: &'e mut Editor,
@@ -105,13 +106,12 @@ impl App {
 
 // Comment made by Derive
 fn main() -> anyhow::Result<()> {
-    let args = std::env::args().skip(1).collect::<Vec<String>>();
+    // TODO for every arg open file with that name
+    let _ = std::env::args().skip(1).collect::<Vec<String>>();
+
     ratatui::run(|terminal| {
         let mut app = App::new(terminal.size()?)?;
-        let doc_id = app.editor.add_doc(args.first().unwrap().clone())?;
 
-        app.compositor
-            .add(ComponentPosition::Main, buffer::TextBuffer::new(doc_id));
         app.compositor
             .add(ComponentPosition::TopBar, topbar::TopBar);
         app.compositor

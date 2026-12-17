@@ -2,6 +2,7 @@ use std::{
     collections::BTreeMap,
     fs::File,
     io::{BufReader, Read},
+    path::PathBuf,
 };
 
 use kanal::Sender;
@@ -60,14 +61,15 @@ impl Editor {
             logview: false,
         })
     }
-    pub fn add_doc(&mut self, path: String) -> anyhow::Result<DocumentId> {
+    pub fn add_doc(&mut self, path: PathBuf) -> anyhow::Result<DocumentId> {
         let id = DocumentId(self.buffers.len());
         self.buffers.insert(
             id,
             Document {
                 rope: Rope::from_reader(BufReader::new(File::open(path.clone())?))?,
-                file: FilePath::new(path)?,
+                file: FilePath::new(path),
                 semantic_tokens: None,
+                menu_information: None,
             },
         );
         Ok(id)

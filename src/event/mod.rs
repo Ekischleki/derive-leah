@@ -1,15 +1,18 @@
 use std::rc::Rc;
 
 use chrono::Local;
-use lsp_types::{Position, SemanticToken};
+use lsp_types::{Hover, Position, SemanticToken};
 
 use crate::{
     App,
+    components::{bottombar::BottomBarTask, buffer::TruePosition},
     editor::{DocumentId, LspConnection},
     lsp_server::{EditorRequest, spawn_server},
+    utils,
 };
 
 mod command;
+mod commands;
 
 pub use command::*;
 
@@ -23,6 +26,11 @@ pub enum LspResponse {
     SemanticTokens {
         doc_id: DocumentId,
         data: Vec<SemanticToken>,
+    },
+    HoverResponse {
+        doc_id: DocumentId,
+        position: TruePosition,
+        hover: Hover,
     },
 }
 
@@ -52,6 +60,11 @@ impl App {
         }
     }
     fn process_terminal_event(&mut self, terminal_event: crossterm::event::Event) {
+        self.editor
+            .buffers
+            .iter_mut()
+            .for_each(|buf| buf.1.menu_information = None);
+
         match terminal_event {
             crossterm::event::Event::Key(key_event) => {
                 if let Some(cmd_event) = self
@@ -68,65 +81,25 @@ impl App {
         match commad_event.cmd.as_str() {
             "quit" | "q" => self.editor.quit = true,
             "write" | "w" => self.editor.write().unwrap(),
-            "wq" => {
-                if self.editor.write().is_ok() {
-                    self.editor.quit = true;
-                }
+            "wq" if self.editor.write().is_ok() => self.editor.quit = true,
+
+            "open" | "e" if let Some(path) = commad_event.args.clone().try_into().ok() => {
+                self.open_file(path).unwrap()
             }
+
             "normal" => self.editor.into_normal_mode(),
             "insert" => self.editor.into_insert_mode(),
             "visual" => self.editor.into_visual_mode(),
-            "into_search" => {
-                self.editor.bartask = crate::components::bottombar::BottomBarTask::Search
-            }
-            "into_command_line" => {
-                self.editor.bartask = crate::components::bottombar::BottomBarTask::Command
-            }
+
+            "into_search" => self.editor.bartask = BottomBarTask::Search,
+            "into_command_line" => self.editor.bartask = BottomBarTask::Command,
+
             "toggle_log" => self.editor.logview = !self.editor.logview,
-            "spawn_lsp" => {
-                let name = "rust-analyzer".to_string();
-                let sender = spawn_server(name.clone(), self.sender.clone()).unwrap();
-                sender.send(crate::lsp_server::EditorRequest::Init).unwrap();
-                self.editor
-                    .lsp_connections
-                    .push(LspConnection { name, sender });
-            }
-            "hover" => {
-                if let Some(((lsp_con, cursor), doc)) = self
-                    .editor
-                    .lsp_connections
-                    .first()
-                    .zip(self.editor.cursor)
-                    .zip(self.editor.buffers.first_entry())
-                {
-                    let uri = doc.get().file.uri().unwrap();
-                    lsp_con
-                        .sender
-                        .send(crate::lsp_server::EditorRequest::Hover {
-                            uri,
-                            line: cursor.position.y as u32 + cursor.scroll as u32,
-                            index: cursor.position.x as u32,
-                        })
-                        .unwrap();
-                }
-            }
-            "semtoks" => {
-                if let Some((lsp_con, doc)) = self
-                    .editor
-                    .lsp_connections
-                    .first()
-                    .zip(self.editor.buffers.first_entry())
-                {
-                    let uri = doc.get().file.uri().unwrap();
-                    lsp_con
-                        .sender
-                        .send(EditorRequest::SemanticTokenDocument {
-                            uri,
-                            doc: *doc.key(),
-                        })
-                        .unwrap();
-                }
-            }
+
+            "spawn_lsp" => self.spawn_lsp().unwrap(),
+            "hover" => self.hover().unwrap(),
+            "semtoks" => self.full_semantic_tokens().unwrap(),
+
             _ => self.compositor.process_command_event(
                 commad_event,
                 &mut crate::Context {
@@ -158,6 +131,16 @@ impl App {
             LspResponse::SemanticTokens { doc_id, data } => {
                 if let Some(doc) = self.editor.buffers.get_mut(&doc_id) {
                     doc.semantic_tokens = Some(Rc::new(data));
+                }
+            }
+            LspResponse::HoverResponse {
+                doc_id,
+                position,
+                hover,
+            } => {
+                if let Some(doc) = self.editor.buffers.get_mut(&doc_id) {
+                    let (rect, str) = utils::hover_to_string(hover);
+                    doc.menu_information = Some((str, rect, position));
                 }
             }
         }

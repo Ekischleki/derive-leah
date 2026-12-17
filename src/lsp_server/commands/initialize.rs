@@ -1,7 +1,8 @@
 use lsp_types::{
     ClientCapabilities, ClientInfo, CompletionClientCapabilities, CompletionItemCapability,
-    InitializeParams, InitializedParams, TextDocumentClientCapabilities,
-    TextDocumentSyncClientCapabilities, TraceValue, WorkspaceClientCapabilities,
+    HoverClientCapabilities, InitializeParams, InitializedParams, MarkupKind,
+    TextDocumentClientCapabilities, TextDocumentSyncClientCapabilities, TraceValue,
+    WorkspaceClientCapabilities,
     notification::{Initialized, Notification},
     request::{Initialize, Request},
 };
@@ -57,6 +58,10 @@ impl LspServer {
                             snippet_support: Some(true),
                             ..Default::default()
                         }),
+                        ..Default::default()
+                    }),
+                    hover: Some(HoverClientCapabilities {
+                        content_format: Some(vec![MarkupKind::Markdown, MarkupKind::PlainText]),
                         ..Default::default()
                     }),
                     ..Default::default()

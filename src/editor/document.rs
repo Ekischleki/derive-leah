@@ -1,30 +1,32 @@
 use std::{io::Write, path::PathBuf, rc::Rc, str::FromStr};
 
 use lsp_types::{SemanticToken, Uri};
+use ratatui::layout::Rect;
 use ropey::Rope;
 
-pub struct FilePath(String);
+use crate::components::buffer::TruePosition;
+
+pub struct FilePath(PathBuf);
 
 pub struct Document {
     pub file: FilePath,
     pub rope: Rope,
     pub semantic_tokens: Option<Rc<Vec<SemanticToken>>>,
+    pub menu_information: Option<(String, Rect, TruePosition)>,
 }
 
 impl FilePath {
-    pub fn new(path: String) -> anyhow::Result<Self> {
-        Ok(Self(
-            PathBuf::from_str(&path)?.to_str().unwrap().to_string(),
-        ))
+    pub fn new(path: PathBuf) -> Self {
+        Self(path)
     }
     pub fn path(&self) -> PathBuf {
-        PathBuf::from_str(&self.0).unwrap()
+        self.0.clone()
     }
     pub fn uri(&self) -> anyhow::Result<Uri> {
-        Ok(Uri::from_str(&format!("file://{}", self.0))?)
+        Ok(Uri::from_str(&format!("file://{}", self.0.display()))?)
     }
-    pub fn as_string(&self) -> &String {
-        &self.0
+    pub fn as_string(&self) -> String {
+        self.0.display().to_string()
     }
 }
 

@@ -38,64 +38,68 @@ impl TextBuffer {
         let rope = self.get_rope(ctx).unwrap();
 
         let mut token_iter = semantic_tokens.iter().peekable();
-        let mut current_line_idx = 0usize; // tracks delta_line progression across document lines
+        let mut current_line_idx = 0usize;
         let mut last_token_start = 0usize;
 
         for (index, line) in (0..area.height as usize)
             .map(|i| rope.get_line(i + self.scroll.y))
             .enumerate()
         {
+            let target_line = index + self.scroll.y;
             let line_area = Rect {
                 y: area.y + index as u16,
                 height: 1,
                 ..area
             };
-            let line_num = index + self.scroll.y + 1;
+            let line_num = target_line + 1;
             let pad = max_line_num.saturating_sub(line_num.ilog10() as usize);
             let mut spans = vec![Span::raw(format!(" {}{}   ", " ".repeat(pad), line_num))];
 
-            if let Some(line) = line {
-                let line_str = line.to_string();
-                let mut cursor = 0usize;
+            let line_str = line.map(|l| l.to_string()).unwrap_or_default();
+            let mut cursor = 0usize;
 
-                while let Some(tok) = token_iter.peek() {
-                    let delta_line = tok.delta_line as usize;
-                    let next_line = current_line_idx + delta_line;
+            while let Some(tok) = token_iter.peek() {
+                let delta_line = tok.delta_line as usize;
+                let next_line = current_line_idx + delta_line;
 
-                    if next_line > index + self.scroll.y {
-                        break;
-                    }
+                if next_line > target_line {
+                    break;
+                }
 
-                    let tok = token_iter.next().unwrap();
-                    let tok_start = if delta_line > 0 {
-                        current_line_idx = next_line;
-                        tok.delta_start as usize
-                    } else {
-                        last_token_start + tok.delta_start as usize
-                    };
-                    last_token_start = tok_start;
+                let tok = token_iter.next().unwrap();
+                current_line_idx = next_line;
+                last_token_start = if delta_line > 0 {
+                    tok.delta_start as usize
+                } else {
+                    last_token_start + tok.delta_start as usize
+                };
 
-                    let tok_len = tok.length as usize;
-                    let tok_end = tok_start.saturating_add(tok_len);
+                // Only build spans for lines actually visible in the viewport
+                if current_line_idx < target_line || line_str.is_empty() {
+                    continue;
+                }
 
-                    if tok_start > cursor && tok_start <= line_str.len() {
-                        if let Some(gap) = line_str.get(cursor..tok_start) {
-                            spans.push(Span::raw(gap.to_string()));
-                        }
-                    }
+                let tok_start = last_token_start;
+                let tok_end = tok_start.saturating_add(tok.length as usize);
 
-                    if let Some(text) = line_str.get(tok_start..tok_end.min(line_str.len())) {
-                        let style =
-                            Style::new().fg(match_token_to_color(u32_to_token(tok.token_type)));
-                        spans.push(Span::styled(text.to_string(), style));
-                        cursor = cursor.max(tok_end.min(line_str.len()));
+                if tok_start > cursor {
+                    if let Some(gap) = line_str.get(cursor..tok_start.min(line_str.len())) {
+                        spans.push(Span::raw(gap.to_string()));
                     }
                 }
 
-                if cursor < line_str.len() {
-                    if let Some(tail) = line_str.get(cursor..) {
-                        spans.push(Span::raw(tail.to_string()));
-                    }
+                if let Some(text) =
+                    line_str.get(tok_start.min(line_str.len())..tok_end.min(line_str.len()))
+                {
+                    let style = Style::new().fg(match_token_to_color(u32_to_token(tok.token_type)));
+                    spans.push(Span::styled(text.to_string(), style));
+                    cursor = cursor.max(tok_end.min(line_str.len()));
+                }
+            }
+
+            if cursor < line_str.len() {
+                if let Some(tail) = line_str.get(cursor..) {
+                    spans.push(Span::raw(tail.to_string()));
                 }
             }
 

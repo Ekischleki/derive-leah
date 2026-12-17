@@ -5,6 +5,7 @@ use lsp_types::request::{
 use serde_json::Value;
 
 use crate::{
+    components::buffer::TruePosition,
     editor::DocumentId,
     event::{Event, LspResponse},
     lsp_server::LspServer,
@@ -21,7 +22,7 @@ impl LspServer {
 
         match str {
             Initialize::METHOD => self.on_initialize_result(params)?,
-            HoverRequest::METHOD => self.on_hover_result(params)?,
+            HoverRequest::METHOD => self.on_hover_result(params, id)?,
             SemanticTokensFullRequest::METHOD => self.on_semantic_token_full_result(params, id)?,
             SemanticTokensRangeRequest::METHOD => {
                 self.on_semantic_token_range_result(params, id)?
@@ -41,10 +42,19 @@ impl LspServer {
         self.initialized()?;
         Ok(())
     }
-    fn on_hover_result(&mut self, params: Value) -> anyhow::Result<()> {
-        let hover_res = serde_json::from_value::<<HoverRequest as Request>::Result>(params)?;
-        self.app_sender
-            .send(Event::Info(serde_json::to_string_pretty(&hover_res)?))?;
+    fn on_hover_result(&mut self, params: Value, id: u32) -> anyhow::Result<()> {
+        let (doc_id, position) = *self.get_pending_data::<(DocumentId, TruePosition)>(id)?;
+        if let Some(hover) = serde_json::from_value::<<HoverRequest as Request>::Result>(params)? {
+            self.app_sender
+                .send(Event::Lsp(LspResponse::HoverResponse {
+                    doc_id,
+                    position,
+                    hover,
+                }))?;
+        } else {
+            self.app_sender
+                .send(Event::Info("No val in hover".to_string()))?;
+        }
 
         Ok(())
     }

@@ -31,6 +31,7 @@ pub enum EditorRequest {
         uri: Uri,
         line: u32,
         index: u32,
+        doc: DocumentId,
     },
     SemanticTokenRange {
         uri: Uri,
@@ -139,7 +140,12 @@ impl LspServer {
     fn process_editor_req(&mut self, editor_req: EditorRequest) -> anyhow::Result<()> {
         match editor_req {
             EditorRequest::Init => self.initialize(),
-            EditorRequest::Hover { uri, line, index } => self.hover(uri, line, index),
+            EditorRequest::Hover {
+                uri,
+                line,
+                index,
+                doc,
+            } => self.hover(uri, line, index, doc),
             EditorRequest::SemanticTokenRange {
                 uri,
                 start,

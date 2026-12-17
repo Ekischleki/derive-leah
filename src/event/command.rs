@@ -1,3 +1,4 @@
+#[derive(Clone)]
 pub enum StringOrNums {
     String(String),
     Nums(Vec<u8>),
