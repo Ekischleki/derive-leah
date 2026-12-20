@@ -24,6 +24,7 @@ impl TryInto<usize> for StringOrNums {
     }
 }
 
+#[derive(Clone)]
 pub struct CommandEvent {
     pub cmd: String,
     pub args: StringOrNums,

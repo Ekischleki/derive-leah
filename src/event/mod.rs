@@ -74,6 +74,9 @@ impl App {
                     self.process_event(Event::Command(cmd_event));
                 }
             }
+            crossterm::event::Event::Resize(width, height) => {
+                self.compositor.size = ratatui::layout::Size { width, height }
+            }
             _ => (),
         }
     }
@@ -94,7 +97,8 @@ impl App {
             "into_search" => self.editor.bartask = BottomBarTask::Search,
             "into_command_line" => self.editor.bartask = BottomBarTask::Command,
 
-            "toggle_log" => self.editor.logview = !self.editor.logview,
+            "toggle_log" => self.compositor.swap_back(),
+            "finder" => self.search(),
 
             "spawn_lsp" => self.spawn_lsp().unwrap(),
             "hover" => self.hover().unwrap(),

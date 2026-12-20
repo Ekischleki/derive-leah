@@ -5,9 +5,9 @@ use ratatui::{buffer::Buffer, layout::Rect};
 
 use crate::{Context, event::CommandEvent};
 
-pub mod buffer;
-// pub mod buffer_menu;
 pub mod bottombar;
+pub mod buffer;
+pub mod finder;
 pub mod logview;
 pub mod topbar;
 

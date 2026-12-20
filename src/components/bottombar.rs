@@ -1,7 +1,12 @@
 use crossterm::event::KeyCode;
-use ratatui::widgets::{Paragraph, Widget};
+use ratatui::{
+    buffer::Buffer,
+    layout::{Position, Rect},
+    widgets::{Paragraph, Widget},
+};
 
 use crate::{
+    Context,
     components::UIComponentTrait,
     editor::Cursor,
     event::{CommandEvent, Event, StringOrNums},
@@ -82,12 +87,15 @@ impl UIComponentTrait for BottomBar {
         true
     }
 
-    fn render(
-        &self,
-        area: ratatui::prelude::Rect,
-        buffer: &mut ratatui::prelude::Buffer,
-        ctx: &mut crate::Context,
-    ) {
+    fn render(&self, area: Rect, buffer: &mut Buffer, ctx: &mut Context) {
+        let mut set_cur = |x| {
+            ctx.editor.cursor = Some(Cursor {
+                position: Position::new(x as u16, 0),
+                rect: area,
+                scroll: 0,
+            });
+        };
+
         match ctx.editor.bartask {
             BottomBarTask::Display => {
                 Paragraph::new(match ctx.editor.mode {
@@ -112,9 +120,11 @@ impl UIComponentTrait for BottomBar {
                 }
             }
             BottomBarTask::Search => {
+                set_cur(8 + self.input.len());
                 Paragraph::new(format!("search: {}", self.input)).render(area, buffer)
             }
             BottomBarTask::Command => {
+                set_cur(2 + self.input.len());
                 Paragraph::new(format!(": {}", self.input)).render(area, buffer)
             }
         }

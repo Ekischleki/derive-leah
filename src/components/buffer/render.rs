@@ -149,6 +149,33 @@ impl TextBuffer {
         });
         self.update_app_cursor(ctx);
     }
+    pub(crate) fn render_menu(&self, area: Rect, buffer: &mut Buffer, ctx: &mut Context) {
+        if let Some((menu_info, menu_area, position)) = ctx
+            .editor
+            .buffers
+            .get(&self.id)
+            .and_then(|doc| doc.menu_information.clone())
+        {
+            if let Some(last_rect) = *self.last_pos.lock().unwrap() {
+                let y = if self.show_cursor.y < area.height / 2 {
+                    menu_area.y + last_rect.y + position.y.saturating_sub(self.scroll.y) as u16 + 1
+                } else {
+                    (menu_area.y + last_rect.y)
+                        + (position.y.saturating_sub(self.scroll.y) as u16)
+                            .saturating_sub(menu_area.height + 2)
+                };
+                self.render_menu_internal(
+                    Rect {
+                        x: menu_area.x + last_rect.x + position.x as u16,
+                        y,
+                        ..menu_area
+                    },
+                    buffer,
+                    menu_info,
+                );
+            }
+        }
+    }
 }
 
 fn match_token_to_color(token: SemanticTokenType) -> Color {

@@ -11,7 +11,7 @@ use crate::components::buffer::TextBuffer;
 const MODERN_INFO_BOX: bool = true;
 
 impl TextBuffer {
-    pub fn render_menu(&self, mut area: Rect, buffer: &mut Buffer, menu_info: String) {
+    pub fn render_menu_internal(&self, mut area: Rect, buffer: &mut Buffer, menu_info: String) {
         let bg_block = if MODERN_INFO_BOX {
             area.height += 2;
             area.width += 2;

@@ -33,7 +33,6 @@ pub struct TextBuffer {
     extend: usize,
 
     id: DocumentId,
-    menu: Option<Rect>,
     last_pos: Mutex<Option<Rect>>,
 }
 
@@ -51,7 +50,6 @@ impl TextBuffer {
             scroll: TruePosition::default(),
             extend: 0,
             id: document_id,
-            menu: None,
             last_pos: Mutex::new(None),
         }
     }
@@ -94,11 +92,11 @@ impl TextBuffer {
 
 impl UIComponentTrait for TextBuffer {
     fn is_visible(&self, ctx: &mut Context) -> bool {
-        !ctx.editor.logview
+        true
     }
 
     fn captures_input(&self, ctx: &mut Context) -> bool {
-        !ctx.editor.logview
+        true
     }
     fn kb_input(
         &mut self,
@@ -178,30 +176,6 @@ impl UIComponentTrait for TextBuffer {
 
     fn render(&self, area: Rect, buffer: &mut Buffer, ctx: &mut Context) {
         self.render_internal(area, buffer, ctx);
-        if let Some((menu_info, menu_area, position)) = ctx
-            .editor
-            .buffers
-            .get(&self.id)
-            .and_then(|doc| doc.menu_information.clone())
-        {
-            if let Some(last_rect) = *self.last_pos.lock().unwrap() {
-                let y = if self.show_cursor.y < area.height / 2 {
-                    menu_area.y + last_rect.y + position.y.saturating_sub(self.scroll.y) as u16 + 1
-                } else {
-                    (menu_area.y + last_rect.y)
-                        + (position.y.saturating_sub(self.scroll.y) as u16)
-                            .saturating_sub(menu_area.height + 2)
-                };
-                self.render_menu(
-                    Rect {
-                        x: menu_area.x + last_rect.x + position.x as u16,
-                        y,
-                        ..menu_area
-                    },
-                    buffer,
-                    menu_info,
-                );
-            }
-        }
+        self.render_menu(area, buffer, ctx);
     }
 }
