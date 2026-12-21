@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::{
     components::buffer::TruePosition,
-    editor::DocumentId,
+    editor::document::FilePath,
     event::{Event, LspResponse},
     lsp_server::LspServer,
 };
@@ -48,7 +48,7 @@ impl LspServer {
         Ok(())
     }
     fn on_hover_result(&mut self, params: Value, id: u32) -> anyhow::Result<()> {
-        let (doc_id, position) = *self.get_pending_data::<(DocumentId, TruePosition)>(id)?;
+        let (doc_id, position) = *self.get_pending_data::<(FilePath, TruePosition)>(id)?;
         if let Some(hover) = serde_json::from_value::<<HoverRequest as Request>::Result>(params)? {
             self.app_sender
                 .send(Event::Lsp(LspResponse::HoverResponse {
@@ -67,7 +67,7 @@ impl LspServer {
         let semantic_token_full =
             serde_json::from_value::<<SemanticTokensFullRequest as Request>::Result>(params)?;
 
-        let doc_id = *self.get_pending_data::<DocumentId>(id)?;
+        let doc_id = *self.get_pending_data::<FilePath>(id)?;
 
         let semantic_tokens = match semantic_token_full {
             Some(lsp_types::SemanticTokensResult::Tokens(semantic_tokens)) => semantic_tokens.data,
@@ -90,9 +90,9 @@ impl LspServer {
             serde_json::from_value::<<SemanticTokensRangeRequest as Request>::Result>(params)?;
 
         // let (doc_id, start, end) = self
-        //     .get_pending_data::<(DocumentId, Position, Position)>(id)
+        //     .get_pending_data::<(FilePath, Position, Position)>(id)
         //     .map(|b| (b.0, b.1, b.2))?;
-        let doc_id = *self.get_pending_data::<DocumentId>(id)?;
+        let doc_id = *self.get_pending_data::<FilePath>(id)?;
 
         let semantic_tokens = match semantic_token_range {
             Some(lsp_types::SemanticTokensRangeResult::Tokens(semantic_tokens)) => {

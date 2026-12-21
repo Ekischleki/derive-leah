@@ -5,7 +5,7 @@ use lsp_types::{
 
 use crate::{
     components::buffer::TruePosition,
-    editor::DocumentId,
+    editor::document::FilePath,
     lsp_server::{
         LspServer,
         commands::{ClientRequest, LspCommand},
@@ -18,7 +18,7 @@ impl LspServer {
         uri: Uri,
         line: u32,
         character: u32,
-        doc_id: DocumentId,
+        file: FilePath,
     ) -> anyhow::Result<()> {
         let hover_params = HoverParams {
             text_document_position_params: lsp_types::TextDocumentPositionParams {
@@ -34,7 +34,7 @@ impl LspServer {
         let id = self.next_id();
 
         self.pending.insert(id, HoverRequest::METHOD);
-        self.pending_data.insert(id, Box::new((doc_id, position)));
+        self.pending_data.insert(id, Box::new((file, position)));
 
         let command = LspCommand::Request(ClientRequest {
             jsonrpc: "2.0".to_string(),

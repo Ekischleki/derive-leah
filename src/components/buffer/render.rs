@@ -1,4 +1,4 @@
-use std::rc::Rc;
+use std::{rc::Rc, sync::Arc};
 
 use lsp_types::{SemanticToken, SemanticTokenType};
 use ratatui::{
@@ -9,14 +9,14 @@ use ratatui::{
     widgets::{Paragraph, Widget},
 };
 
-use crate::{Context, components::buffer::TextBuffer};
+use crate::{Context, components::buffer::TextBuffer, config::Config};
 
 impl TextBuffer {
     pub fn render_internal(&self, area: Rect, buffer: &mut Buffer, ctx: &mut Context) {
         match ctx
-            .editor
             .buffers
-            .get(&self.id)
+            .0
+            .get(&self.file)
             .map(|doc| doc.semantic_tokens.as_ref())
             .flatten()
         {
@@ -34,6 +34,8 @@ impl TextBuffer {
         ctx: &mut Context,
         semantic_tokens: Rc<Vec<SemanticToken>>,
     ) {
+        let config = &ctx.config.clone();
+
         let max_line_num = (area.height as usize + self.scroll.y + 1).ilog10() as usize;
         let rope = self.get_rope(ctx).unwrap();
 
@@ -91,7 +93,8 @@ impl TextBuffer {
                 if let Some(text) =
                     line_str.get(tok_start.min(line_str.len())..tok_end.min(line_str.len()))
                 {
-                    let style = Style::new().fg(match_token_to_color(u32_to_token(tok.token_type)));
+                    let style =
+                        Style::new().fg(match_token_to_color(u32_to_token(tok.token_type), config));
                     spans.push(Span::styled(text.to_string(), style));
                     cursor = cursor.max(tok_end.min(line_str.len()));
                 }
@@ -151,9 +154,9 @@ impl TextBuffer {
     }
     pub(crate) fn render_menu(&self, area: Rect, buffer: &mut Buffer, ctx: &mut Context) {
         if let Some((menu_info, menu_area, position)) = ctx
-            .editor
             .buffers
-            .get(&self.id)
+            .0
+            .get(&self.file)
             .and_then(|doc| doc.menu_information.clone())
         {
             if let Some(last_rect) = self.last_rect.get() {
@@ -178,7 +181,7 @@ impl TextBuffer {
     }
 }
 
-fn match_token_to_color(token: SemanticTokenType) -> Color {
+fn match_token_to_color(token: SemanticTokenType, config: &Arc<Config>) -> Color {
     match token.as_str() {
         // Comments & Literals
         "comment" => Color::DarkGray,

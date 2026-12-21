@@ -344,6 +344,7 @@ dependencies = [
  "lsp-types",
  "nucleo",
  "ratatui",
+ "rayon",
  "ropey",
  "serde",
  "serde_json",

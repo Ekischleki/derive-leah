@@ -4,9 +4,9 @@ use chrono::Local;
 use lsp_types::{Hover, Position, SemanticToken};
 
 use crate::{
-    App,
+    App, Context,
     components::{bottombar::BottomBarTask, buffer::TruePosition},
-    editor::DocumentId,
+    editor::document::FilePath,
     utils,
 };
 
@@ -18,17 +18,17 @@ pub use command::*;
 pub enum LspResponse {
     Initialized,
     SemanticTokenRange {
-        doc_id: DocumentId,
+        doc_id: FilePath,
         start: Position,
         end: Position,
         data: Vec<SemanticToken>,
     },
     SemanticTokens {
-        doc_id: DocumentId,
+        doc_id: FilePath,
         data: Vec<SemanticToken>,
     },
     HoverResponse {
-        doc_id: DocumentId,
+        doc_id: FilePath,
         position: TruePosition,
         hover: Hover,
     },
@@ -60,8 +60,8 @@ impl App {
         }
     }
     fn process_terminal_event(&mut self, terminal_event: crossterm::event::Event) {
-        self.editor
-            .buffers
+        self.buffers
+            .0
             .iter_mut()
             .for_each(|buf| buf.1.menu_information = None);
 
@@ -83,8 +83,8 @@ impl App {
     fn process_command(&mut self, commad_event: CommandEvent) {
         match commad_event.cmd.as_str() {
             "quit" | "q" => self.editor.quit = true,
-            "write" | "w" => self.editor.write().unwrap(),
-            "wq" if self.editor.write().is_ok() => self.editor.quit = true,
+            "write" | "w" => self.buffers.write().unwrap(),
+            "wq" if self.buffers.write().is_ok() => self.editor.quit = true,
 
             "open" | "e" if let Some(path) = commad_event.args.clone().try_into().ok() => {
                 self.open_file(path).unwrap()
@@ -104,14 +104,10 @@ impl App {
             "spawn_lsp" => self.spawn_lsp().unwrap(),
             "hover" => self.hover().unwrap(),
 
-            _ => self.compositor.process_command_event(
-                commad_event,
-                &mut crate::Context {
-                    editor: &mut self.editor,
-                    sender: &mut self.sender,
-                    log: &self.log,
-                },
-            ),
+            _ => {
+                let (mut ctx, compositor) = self.context_with_compositor();
+                compositor.process_command_event(commad_event, &mut ctx);
+            }
         }
     }
     fn process_error(&mut self, err: anyhow::Error) {
@@ -123,11 +119,11 @@ impl App {
         match lsp {
             LspResponse::Initialized => {
                 for doc_id in self
-                    .editor
                     .buffers
+                    .0
                     .iter()
                     .map(|(doc, _)| doc.clone())
-                    .collect::<Vec<DocumentId>>()
+                    .collect::<Vec<_>>()
                 {
                     self.full_semantic_tokens(doc_id).unwrap();
                 }
@@ -138,13 +134,13 @@ impl App {
                 end,
                 data,
             } => {
-                let doc = self.editor.buffers.get_mut(&doc_id).unwrap();
-                if let Some(doc) = self.editor.buffers.get_mut(&doc_id) {
+                let doc = self.buffers.0.get_mut(&doc_id).unwrap();
+                if let Some(doc) = self.buffers.0.get_mut(&doc_id) {
                     doc.semantic_tokens = Some(Rc::new(data));
                 }
             }
             LspResponse::SemanticTokens { doc_id, data } => {
-                if let Some(doc) = self.editor.buffers.get_mut(&doc_id) {
+                if let Some(doc) = self.buffers.0.get_mut(&doc_id) {
                     doc.semantic_tokens = Some(Rc::new(data));
                 }
             }
@@ -153,7 +149,7 @@ impl App {
                 position,
                 hover,
             } => {
-                if let Some(doc) = self.editor.buffers.get_mut(&doc_id) {
+                if let Some(doc) = self.buffers.0.get_mut(&doc_id) {
                     let (rect, str) = utils::hover_to_string(hover);
                     doc.menu_information = Some((str, rect, position));
                 }

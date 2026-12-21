@@ -9,6 +9,7 @@ use crate::{
 mod app;
 mod components;
 mod compositor;
+mod config;
 mod editor;
 mod event;
 mod keys;

@@ -1,6 +1,6 @@
 use crossterm::event::KeyEvent;
 
-use crate::{compositor::Compositor, event::CommandEvent};
+use crate::{Context, compositor::Compositor, event::CommandEvent};
 
 impl Compositor {
     // pub fn update_capture_components(&mut self, ctx: &mut Context) {
@@ -25,7 +25,7 @@ impl Compositor {
     pub fn process_key_event(
         &mut self,
         key_event: KeyEvent,
-        ctx: &mut crate::Context,
+        ctx: &mut Context,
     ) -> Option<KeyEvent> {
         let mut key_event = Some(key_event);
 

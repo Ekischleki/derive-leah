@@ -4,7 +4,7 @@ use lsp_types::{
 };
 
 use crate::{
-    editor::DocumentId,
+    editor::document::FilePath,
     lsp_server::{
         LspServer,
         commands::{ClientRequest, LspCommand},
@@ -12,7 +12,7 @@ use crate::{
 };
 
 impl LspServer {
-    pub fn semantic_tokens_document(&mut self, uri: Uri, doc_id: DocumentId) -> anyhow::Result<()> {
+    pub fn semantic_tokens_document(&mut self, uri: Uri, file: FilePath) -> anyhow::Result<()> {
         let semantic_tokens_params = SemanticTokensParams {
             text_document: lsp_types::TextDocumentIdentifier { uri },
             work_done_progress_params: lsp_types::WorkDoneProgressParams {
@@ -26,7 +26,7 @@ impl LspServer {
         let id = self.next_id();
 
         self.pending.insert(id, SemanticTokensRangeRequest::METHOD);
-        self.pending_data.insert(id, Box::new(doc_id));
+        self.pending_data.insert(id, Box::new(file));
 
         let command = LspCommand::Request(ClientRequest {
             jsonrpc: "2.0".to_string(),
@@ -42,7 +42,7 @@ impl LspServer {
         uri: Uri,
         start: Position,
         end: Position,
-        doc_id: DocumentId,
+        file: FilePath,
     ) -> anyhow::Result<()> {
         let semantic_tokens_params = SemanticTokensRangeParams {
             partial_result_params: lsp_types::PartialResultParams {
@@ -57,7 +57,7 @@ impl LspServer {
         let id = self.next_id();
 
         self.pending.insert(id, SemanticTokensRangeRequest::METHOD);
-        self.pending_data.insert(id, Box::new((doc_id, start, end)));
+        self.pending_data.insert(id, Box::new((file, start, end)));
 
         let command = LspCommand::Request(ClientRequest {
             jsonrpc: "2.0".to_string(),

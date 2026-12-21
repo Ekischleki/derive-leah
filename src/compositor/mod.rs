@@ -4,7 +4,7 @@ use ratatui::layout::Size;
 
 use crate::{
     components::{UIComponentTrait, buffer::TextBuffer},
-    editor::DocumentId,
+    editor::document::FilePath,
 };
 
 mod input_processing;
@@ -50,11 +50,11 @@ impl Compositor {
         let i = self.main_components.len().saturating_sub(1);
         self.main_components.swap(0, i);
     }
-    pub fn get_buffer_id(&self) -> Option<(usize, DocumentId)> {
+    pub fn get_buffer_id(&self) -> Option<(usize, FilePath)> {
         for (i, comp) in self.main_components.iter().enumerate() {
             let any_ref: &dyn Any = comp.as_ref();
             if let Some(tb) = any_ref.downcast_ref::<TextBuffer>() {
-                return Some((i, tb.get_id()));
+                return Some((i, tb.file()));
             }
         }
         None

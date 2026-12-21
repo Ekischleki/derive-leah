@@ -21,8 +21,8 @@ impl UIComponentTrait for TopBar {
     ) {
         let cur_dir_len = ctx.editor.current_dir.display().to_string().len();
         let str = ctx
-            .editor
             .buffers
+            .0
             .iter()
             .map(|(_, doc)| doc.file.as_string())
             .map(|str| str[cur_dir_len..].to_string())

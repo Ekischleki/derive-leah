@@ -13,10 +13,7 @@ mod movement;
 mod render;
 
 use crate::{
-    Context,
-    components::UIComponentTrait,
-    editor::{Cursor, DocumentId},
-    event::CommandEvent,
+    Context, components::UIComponentTrait, editor::document::FilePath, event::CommandEvent,
     keys::Mode,
 };
 
@@ -32,7 +29,7 @@ pub struct TextBuffer {
     scroll: TruePosition,
     extend: usize,
 
-    id: DocumentId,
+    file: FilePath,
     last_rect: Cell<Option<Rect>>,
 }
 
@@ -43,53 +40,28 @@ impl TruePosition {
 }
 
 impl TextBuffer {
-    pub fn new(document_id: DocumentId) -> Self {
+    pub fn new(file: FilePath) -> Self {
         Self {
             show_cursor: Position::default(),
             true_cursor: TruePosition::default(),
             scroll: TruePosition::default(),
             extend: 0,
-            id: document_id,
             last_rect: Cell::new(None),
+            file,
         }
     }
 
-    pub fn get_id(&self) -> DocumentId {
-        self.id
+    pub fn file(&self) -> FilePath {
+        self.file.clone()
     }
 
     pub(crate) fn get_rope<'a, 'b>(&'a self, ctx: &'b mut Context) -> Option<&'b mut Rope> {
-        let id = self.id.clone();
-        ctx.editor.buffers.get_mut(&id).map(|doc| &mut doc.rope)
+        let id = self.file.clone();
+        ctx.buffers.0.get_mut(&id).map(|doc| &mut doc.rope)
     }
 
     pub(crate) fn update_last_pos(&self, rect: Rect) {
         self.last_rect.set(Some(rect));
-    }
-
-    pub(crate) fn update_show_cursor(&mut self) {
-        self.show_cursor = Position {
-            x: (self.true_cursor.x.min(self.extend) - self.scroll.x) as u16,
-            y: (self.true_cursor.y - self.scroll.y) as u16,
-        }
-    }
-
-    pub(crate) fn update_app_cursor<'a, 'b>(&'a self, ctx: &'b mut Context) {
-        if let Some(last_rect) = self.last_rect.get() {
-            ctx.editor.cursor = Some(Cursor {
-                position: self.show_cursor,
-                rect: last_rect,
-                scroll: self.scroll.y,
-            });
-        }
-    }
-
-    pub(crate) fn update_cursor(&mut self, ctx: &mut Context) {
-        let rope = self.get_rope(ctx).unwrap();
-        self.handle_scroll();
-        self.cursor_extend(rope);
-        self.update_show_cursor();
-        self.update_app_cursor(ctx);
     }
 }
 

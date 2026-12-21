@@ -16,11 +16,8 @@ use crate::{
     lsp_server::EditorRequest,
 };
 
-mod document;
+pub mod document;
 mod mode;
-
-#[derive(PartialEq, PartialOrd, Eq, Ord, Clone, Copy)]
-pub struct DocumentId(usize);
 
 pub struct LspConnection {
     pub name: String,
@@ -35,7 +32,6 @@ pub struct Cursor {
 }
 
 pub struct Editor {
-    pub buffers: BTreeMap<DocumentId, Document>,
     pub lsp_connections: Vec<LspConnection>,
     pub key_map: KeyMap,
     pub bartask: BottomBarTask,
@@ -51,7 +47,6 @@ impl Editor {
         let mut text = String::new();
         file.read_to_string(&mut text)?;
         Ok(Self {
-            buffers: BTreeMap::new(),
             lsp_connections: vec![],
             key_map: KeyMap::load(text)?,
             bartask: BottomBarTask::Display,
@@ -61,23 +56,23 @@ impl Editor {
             quit: false,
         })
     }
-    pub fn add_doc(&mut self, path: PathBuf) -> anyhow::Result<DocumentId> {
-        let id = DocumentId(self.buffers.len());
-        self.buffers.insert(
-            id,
-            Document {
-                rope: Rope::from_reader(BufReader::new(File::open(path.clone())?))?,
-                file: FilePath::new(path),
-                semantic_tokens: None,
-                menu_information: None,
-            },
-        );
-        Ok(id)
-    }
-    pub fn write(&mut self) -> anyhow::Result<()> {
-        for (_, doc) in self.buffers.iter() {
-            doc.write()?;
-        }
-        Ok(())
-    }
+    // pub fn add_doc(&mut self, path: PathBuf) -> anyhow::Result<DocumentId> {
+    //     let id = DocumentId(self.buffers.len());
+    //     self.buffers.insert(
+    //         id,
+    //         Document {
+    //             rope: Rope::from_reader(BufReader::new(File::open(path.clone())?))?,
+    //             file: FilePath::new(path),
+    //             semantic_tokens: None,
+    //             menu_information: None,
+    //         },
+    //     );
+    //     Ok(id)
+    // }
+    // pub fn write(&mut self) -> anyhow::Result<()> {
+    //     for (_, doc) in self.buffers.iter() {
+    //         doc.write()?;
+    //     }
+    //     Ok(())
+    // }
 }

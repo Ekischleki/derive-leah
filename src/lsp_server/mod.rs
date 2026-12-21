@@ -20,7 +20,7 @@ mod threads;
 mod translation;
 
 use crate::{
-    editor::DocumentId,
+    editor::document::FilePath,
     event::Event,
     lsp_server::threads::{editor_req_thread, err_thread, io_reader_thread},
 };
@@ -31,17 +31,17 @@ pub enum EditorRequest {
         uri: Uri,
         line: u32,
         index: u32,
-        doc: DocumentId,
+        file: FilePath,
     },
     SemanticTokenRange {
         uri: Uri,
         start: Position,
         end: Position,
-        doc: DocumentId,
+        file: FilePath,
     },
     SemanticTokenDocument {
         uri: Uri,
-        doc: DocumentId,
+        file: FilePath,
     },
 }
 
@@ -144,16 +144,16 @@ impl LspServer {
                 uri,
                 line,
                 index,
-                doc,
-            } => self.hover(uri, line, index, doc),
+                file,
+            } => self.hover(uri, line, index, file),
             EditorRequest::SemanticTokenRange {
                 uri,
                 start,
                 end,
-                doc,
-            } => self.semantic_token_range(uri, start, end, doc),
-            EditorRequest::SemanticTokenDocument { uri, doc } => {
-                self.semantic_tokens_document(uri, doc)
+                file,
+            } => self.semantic_token_range(uri, start, end, file),
+            EditorRequest::SemanticTokenDocument { uri, file } => {
+                self.semantic_tokens_document(uri, file)
             }
         }
     }
