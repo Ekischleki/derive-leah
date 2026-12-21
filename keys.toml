@@ -18,5 +18,7 @@ toggle_log={mode='n', keys=['l', 'l']}
 spawn_lsp={mode='n', keys=['l', 's', 'p']}
 finder={mode='*', keys=['space', 'f']}
 
+close={mode='*', keys=['space', 'c']}
+
 print_key_map={mode = 'n', keys=['?']}
 yank={mode = 'v', keys=['y']}

@@ -6,8 +6,7 @@ use lsp_types::{Hover, Position, SemanticToken};
 use crate::{
     App,
     components::{bottombar::BottomBarTask, buffer::TruePosition},
-    editor::{DocumentId, LspConnection},
-    lsp_server::{EditorRequest, spawn_server},
+    editor::DocumentId,
     utils,
 };
 
@@ -17,6 +16,7 @@ mod commands;
 pub use command::*;
 
 pub enum LspResponse {
+    Initialized,
     SemanticTokenRange {
         doc_id: DocumentId,
         start: Position,
@@ -89,6 +89,7 @@ impl App {
             "open" | "e" if let Some(path) = commad_event.args.clone().try_into().ok() => {
                 self.open_file(path).unwrap()
             }
+            "close" => self.close_first_main(),
 
             "normal" => self.editor.into_normal_mode(),
             "insert" => self.editor.into_insert_mode(),
@@ -102,7 +103,6 @@ impl App {
 
             "spawn_lsp" => self.spawn_lsp().unwrap(),
             "hover" => self.hover().unwrap(),
-            "semtoks" => self.full_semantic_tokens().unwrap(),
 
             _ => self.compositor.process_command_event(
                 commad_event,
@@ -121,6 +121,17 @@ impl App {
     }
     fn process_lsp(&mut self, lsp: LspResponse) {
         match lsp {
+            LspResponse::Initialized => {
+                for doc_id in self
+                    .editor
+                    .buffers
+                    .iter()
+                    .map(|(doc, _)| doc.clone())
+                    .collect::<Vec<DocumentId>>()
+                {
+                    self.full_semantic_tokens(doc_id).unwrap();
+                }
+            }
             LspResponse::SemanticTokenRange {
                 doc_id,
                 start,

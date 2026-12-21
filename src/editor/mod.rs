@@ -40,6 +40,7 @@ pub struct Editor {
     pub key_map: KeyMap,
     pub bartask: BottomBarTask,
     pub cursor: Option<Cursor>,
+    pub current_dir: PathBuf,
     pub mode: Mode,
     pub quit: bool,
 }
@@ -55,6 +56,7 @@ impl Editor {
             key_map: KeyMap::load(text)?,
             bartask: BottomBarTask::Display,
             mode: Mode::Normal,
+            current_dir: std::env::current_dir()?,
             cursor: None,
             quit: false,
         })

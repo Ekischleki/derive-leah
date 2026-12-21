@@ -39,7 +39,7 @@ impl TextBuffer {
         if self.true_cursor.y < self.scroll.y {
             self.scroll.y = self.true_cursor.y;
         }
-        if let Some(last_rect) = *self.last_pos.lock().unwrap() {
+        if let Some(last_rect) = self.last_rect.get() {
             if self.true_cursor.y > (self.scroll.y + last_rect.height as usize - 1) {
                 self.scroll.y = self.true_cursor.y - last_rect.height as usize + 1;
             }

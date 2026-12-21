@@ -36,10 +36,15 @@ impl LspServer {
     }
     fn on_initialize_result(&mut self, params: Value) -> anyhow::Result<()> {
         let init_res = serde_json::from_value::<<Initialize as Request>::Result>(params)?;
+
         self.app_sender
             .send(Event::Info(serde_json::to_string_pretty(&init_res)?))?;
 
         self.initialized()?;
+
+        std::thread::sleep(std::time::Duration::from_millis(500));
+
+        self.app_sender.send(Event::Lsp(LspResponse::Initialized))?;
         Ok(())
     }
     fn on_hover_result(&mut self, params: Value, id: u32) -> anyhow::Result<()> {

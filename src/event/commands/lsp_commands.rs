@@ -1,6 +1,6 @@
 use crate::{
     App,
-    editor::LspConnection,
+    editor::{DocumentId, LspConnection},
     lsp_server::{EditorRequest, spawn_server},
 };
 
@@ -15,37 +15,31 @@ impl App {
         Ok(())
     }
     pub(crate) fn hover(&mut self) -> anyhow::Result<()> {
-        if let Some(((lsp_con, cursor), doc)) = self
+        if let Some(((lsp_con, cursor), (_, doc))) = self
             .editor
             .lsp_connections
             .first()
             .zip(self.editor.cursor)
-            .zip(self.editor.buffers.first_entry())
+            .zip(self.compositor.get_buffer_id())
         {
-            let uri = doc.get().file.uri().unwrap();
+            let uri = self.editor.buffers.get(&doc).unwrap().file.uri()?;
             lsp_con
                 .sender
                 .send(crate::lsp_server::EditorRequest::Hover {
                     uri,
                     line: cursor.position.y as u32 + cursor.scroll as u32,
                     index: cursor.position.x as u32,
-                    doc: *doc.key(),
+                    doc,
                 })?;
         }
         Ok(())
     }
-    pub(crate) fn full_semantic_tokens(&mut self) -> anyhow::Result<()> {
-        if let Some((lsp_con, doc)) = self
-            .editor
-            .lsp_connections
-            .first()
-            .zip(self.editor.buffers.first_entry())
-        {
-            let uri = doc.get().file.uri().unwrap();
-            lsp_con.sender.send(EditorRequest::SemanticTokenDocument {
-                uri,
-                doc: *doc.key(),
-            })?;
+    pub(crate) fn full_semantic_tokens(&mut self, doc: DocumentId) -> anyhow::Result<()> {
+        if let Some(lsp_con) = self.editor.lsp_connections.first() {
+            let uri = self.editor.buffers.get(&doc).unwrap().file.uri()?;
+            lsp_con
+                .sender
+                .send(EditorRequest::SemanticTokenDocument { uri, doc })?;
         }
         Ok(())
     }

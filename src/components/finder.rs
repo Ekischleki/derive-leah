@@ -92,6 +92,18 @@ impl Finder {
             })
             .collect()
     }
+
+    fn try_open(&mut self, ctx: &mut crate::Context) {
+        if let Some(str) = self.snapshot.get_mut().get(self.selected).cloned() {
+            ctx.sender
+                .send(crate::event::Event::Command(crate::event::CommandEvent {
+                    cmd: "open".to_string(),
+                    args: crate::event::StringOrNums::String(str),
+                }))
+                .unwrap();
+            self.visible = false;
+        }
+    }
 }
 
 impl UIComponentTrait for Finder {
@@ -102,7 +114,7 @@ impl UIComponentTrait for Finder {
     fn kb_input(
         &mut self,
         key_event: crossterm::event::KeyEvent,
-        _ctx: &mut crate::Context,
+        ctx: &mut crate::Context,
     ) -> Option<crossterm::event::KeyEvent> {
         match key_event.code {
             KeyCode::Esc => self.visible = false,
@@ -134,6 +146,7 @@ impl UIComponentTrait for Finder {
 
             KeyCode::Home => self.cursor = 0,
             KeyCode::End => self.cursor = self.string.len(),
+            KeyCode::Enter => self.try_open(ctx),
             _ => return Some(key_event),
         }
         self.matcher.tick(10);

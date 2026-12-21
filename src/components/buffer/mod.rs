@@ -1,4 +1,4 @@
-use std::sync::Mutex;
+use std::cell::Cell;
 
 use crossterm::event::KeyCode;
 use ratatui::{
@@ -33,7 +33,7 @@ pub struct TextBuffer {
     extend: usize,
 
     id: DocumentId,
-    last_pos: Mutex<Option<Rect>>,
+    last_rect: Cell<Option<Rect>>,
 }
 
 impl TruePosition {
@@ -50,29 +50,32 @@ impl TextBuffer {
             scroll: TruePosition::default(),
             extend: 0,
             id: document_id,
-            last_pos: Mutex::new(None),
+            last_rect: Cell::new(None),
         }
     }
 
-    pub fn get_rope<'a, 'b>(&'a self, ctx: &'b mut Context) -> Option<&'b mut Rope> {
+    pub fn get_id(&self) -> DocumentId {
+        self.id
+    }
+
+    pub(crate) fn get_rope<'a, 'b>(&'a self, ctx: &'b mut Context) -> Option<&'b mut Rope> {
         let id = self.id.clone();
         ctx.editor.buffers.get_mut(&id).map(|doc| &mut doc.rope)
     }
 
-    pub(super) fn update_last_pos(&self, rect: Rect) {
-        let mut last_pos = self.last_pos.lock().unwrap();
-        *last_pos = Some(rect);
+    pub(crate) fn update_last_pos(&self, rect: Rect) {
+        self.last_rect.set(Some(rect));
     }
 
-    pub(super) fn update_show_cursor(&mut self) {
+    pub(crate) fn update_show_cursor(&mut self) {
         self.show_cursor = Position {
             x: (self.true_cursor.x.min(self.extend) - self.scroll.x) as u16,
             y: (self.true_cursor.y - self.scroll.y) as u16,
         }
     }
 
-    pub(super) fn update_app_cursor<'a, 'b>(&'a self, ctx: &'b mut Context) {
-        if let Some(last_rect) = *self.last_pos.lock().unwrap() {
+    pub(crate) fn update_app_cursor<'a, 'b>(&'a self, ctx: &'b mut Context) {
+        if let Some(last_rect) = self.last_rect.get() {
             ctx.editor.cursor = Some(Cursor {
                 position: self.show_cursor,
                 rect: last_rect,
@@ -81,7 +84,7 @@ impl TextBuffer {
         }
     }
 
-    pub fn update_cursor(&mut self, ctx: &mut Context) {
+    pub(crate) fn update_cursor(&mut self, ctx: &mut Context) {
         let rope = self.get_rope(ctx).unwrap();
         self.handle_scroll();
         self.cursor_extend(rope);
@@ -91,11 +94,11 @@ impl TextBuffer {
 }
 
 impl UIComponentTrait for TextBuffer {
-    fn is_visible(&self, ctx: &mut Context) -> bool {
+    fn is_visible(&self, _ctx: &mut Context) -> bool {
         true
     }
 
-    fn captures_input(&self, ctx: &mut Context) -> bool {
+    fn captures_input(&self, _ctx: &mut Context) -> bool {
         true
     }
     fn kb_input(

@@ -1,0 +1,220 @@
+[21:59:48]: initialize
+[21:59:49]: initialize
+[21:59:49]: {
+[21:59:49]:   "capabilities": {
+[21:59:49]:     "positionEncoding": "utf-16",
+[21:59:49]:     "textDocumentSync": {
+[21:59:49]:       "openClose": true,
+[21:59:49]:       "change": 2
+[21:59:49]:     },
+[21:59:49]:     "selectionRangeProvider": true,
+[21:59:49]:     "hoverProvider": true,
+[21:59:49]:     "completionProvider": {
+[21:59:49]:       "resolveProvider": false,
+[21:59:49]:       "triggerCharacters": [
+[21:59:49]:         ":",
+[21:59:49]:         ".",
+[21:59:49]:         "'",
+[21:59:49]:         "("
+[21:59:49]:       ],
+[21:59:49]:       "completionItem": {
+[21:59:49]:         "labelDetailsSupport": false
+[21:59:49]:       }
+[21:59:49]:     },
+[21:59:49]:     "signatureHelpProvider": {
+[21:59:49]:       "triggerCharacters": [
+[21:59:49]:         "(",
+[21:59:49]:         ",",
+[21:59:49]:         "<"
+[21:59:49]:       ]
+[21:59:49]:     },
+[21:59:49]:     "definitionProvider": true,
+[21:59:49]:     "typeDefinitionProvider": true,
+[21:59:49]:     "implementationProvider": true,
+[21:59:49]:     "referencesProvider": true,
+[21:59:49]:     "documentHighlightProvider": true,
+[21:59:49]:     "documentSymbolProvider": true,
+[21:59:49]:     "workspaceSymbolProvider": true,
+[21:59:49]:     "codeActionProvider": true,
+[21:59:49]:     "codeLensProvider": {
+[21:59:49]:       "resolveProvider": true
+[21:59:49]:     },
+[21:59:49]:     "documentFormattingProvider": true,
+[21:59:49]:     "documentRangeFormattingProvider": false,
+[21:59:49]:     "documentOnTypeFormattingProvider": {
+[21:59:49]:       "firstTriggerCharacter": ".",
+[21:59:49]:       "moreTriggerCharacter": [
+[21:59:49]:         "=",
+[21:59:49]:         "<",
+[21:59:49]:         ">",
+[21:59:49]:         "{",
+[21:59:49]:         "(",
+[21:59:49]:         "|",
+[21:59:49]:         "+"
+[21:59:49]:       ]
+[21:59:49]:     },
+[21:59:49]:     "renameProvider": {
+[21:59:49]:       "prepareProvider": true
+[21:59:49]:     },
+[21:59:49]:     "foldingRangeProvider": true,
+[21:59:49]:     "declarationProvider": true,
+[21:59:49]:     "workspace": {
+[21:59:49]:       "workspaceFolders": {
+[21:59:49]:         "supported": true,
+[21:59:49]:         "changeNotifications": true
+[21:59:49]:       },
+[21:59:49]:       "fileOperations": {
+[21:59:49]:         "willRename": {
+[21:59:49]:           "filters": [
+[21:59:49]:             {
+[21:59:49]:               "scheme": "file",
+[21:59:49]:               "pattern": {
+[21:59:49]:                 "glob": "**/*.rs",
+[21:59:49]:                 "matches": "file"
+[21:59:49]:               }
+[21:59:49]:             },
+[21:59:49]:             {
+[21:59:49]:               "scheme": "file",
+[21:59:49]:               "pattern": {
+[21:59:49]:                 "glob": "**",
+[21:59:49]:                 "matches": "folder"
+[21:59:49]:               }
+[21:59:49]:             }
+[21:59:49]:           ]
+[21:59:49]:         }
+[21:59:49]:       }
+[21:59:49]:     },
+[21:59:49]:     "callHierarchyProvider": true,
+[21:59:49]:     "semanticTokensProvider": {
+[21:59:49]:       "legend": {
+[21:59:49]:         "tokenTypes": [
+[21:59:49]:           "comment",
+[21:59:49]:           "decorator",
+[21:59:49]:           "enumMember",
+[21:59:49]:           "enum",
+[21:59:49]:           "function",
+[21:59:49]:           "interface",
+[21:59:49]:           "keyword",
+[21:59:49]:           "macro",
+[21:59:49]:           "method",
+[21:59:49]:           "namespace",
+[21:59:49]:           "number",
+[21:59:49]:           "operator",
+[21:59:49]:           "parameter",
+[21:59:49]:           "property",
+[21:59:49]:           "string",
+[21:59:49]:           "struct",
+[21:59:49]:           "typeParameter",
+[21:59:49]:           "variable",
+[21:59:49]:           "type",
+[21:59:49]:           "label",
+[21:59:49]:           "angle",
+[21:59:49]:           "arithmetic",
+[21:59:49]:           "attributeBracket",
+[21:59:49]:           "attribute",
+[21:59:49]:           "bitwise",
+[21:59:49]:           "boolean",
+[21:59:49]:           "brace",
+[21:59:49]:           "bracket",
+[21:59:49]:           "builtinAttribute",
+[21:59:49]:           "builtinType",
+[21:59:49]:           "character",
+[21:59:49]:           "colon",
+[21:59:49]:           "comma",
+[21:59:49]:           "comparison",
+[21:59:49]:           "constParameter",
+[21:59:49]:           "const",
+[21:59:49]:           "deriveHelper",
+[21:59:49]:           "derive",
+[21:59:49]:           "dot",
+[21:59:49]:           "escapeSequence",
+[21:59:49]:           "formatSpecifier",
+[21:59:49]:           "generic",
+[21:59:49]:           "invalidEscapeSequence",
+[21:59:49]:           "lifetime",
+[21:59:49]:           "logical",
+[21:59:49]:           "macroBang",
+[21:59:49]:           "negation",
+[21:59:49]:           "parenthesis",
+[21:59:49]:           "procMacro",
+[21:59:49]:           "punctuation",
+[21:59:49]:           "selfKeyword",
+[21:59:49]:           "selfTypeKeyword",
+[21:59:49]:           "semicolon",
+[21:59:49]:           "static",
+[21:59:49]:           "toolModule",
+[21:59:49]:           "typeAlias",
+[21:59:49]:           "union",
+[21:59:49]:           "unresolvedReference"
+[21:59:49]:         ],
+[21:59:49]:         "tokenModifiers": [
+[21:59:49]:           "async",
+[21:59:49]:           "documentation",
+[21:59:49]:           "declaration",
+[21:59:49]:           "static",
+[21:59:49]:           "defaultLibrary",
+[21:59:49]:           "deprecated",
+[21:59:49]:           "associated",
+[21:59:49]:           "attribute",
+[21:59:49]:           "callable",
+[21:59:49]:           "constant",
+[21:59:49]:           "consuming",
+[21:59:49]:           "controlFlow",
+[21:59:49]:           "crateRoot",
+[21:59:49]:           "injected",
+[21:59:49]:           "intraDocLink",
+[21:59:49]:           "library",
+[21:59:49]:           "macro",
+[21:59:49]:           "mutable",
+[21:59:49]:           "procMacro",
+[21:59:49]:           "public",
+[21:59:49]:           "reference",
+[21:59:49]:           "trait",
+[21:59:49]:           "unsafe"
+[21:59:49]:         ]
+[21:59:49]:       },
+[21:59:49]:       "range": true,
+[21:59:49]:       "full": {
+[21:59:49]:         "delta": true
+[21:59:49]:       }
+[21:59:49]:     },
+[21:59:49]:     "inlayHintProvider": {
+[21:59:49]:       "resolveProvider": false
+[21:59:49]:     },
+[21:59:49]:     "diagnosticProvider": {
+[21:59:49]:       "identifier": "rust-analyzer",
+[21:59:49]:       "interFileDependencies": true,
+[21:59:49]:       "workspaceDiagnostics": false
+[21:59:49]:     },
+[21:59:49]:     "experimental": {
+[21:59:49]:       "childModules": true,
+[21:59:49]:       "externalDocs": true,
+[21:59:49]:       "hoverRange": true,
+[21:59:49]:       "joinLines": true,
+[21:59:49]:       "matchingBrace": true,
+[21:59:49]:       "moveItem": true,
+[21:59:49]:       "onEnter": true,
+[21:59:49]:       "openCargoToml": true,
+[21:59:49]:       "parentModule": true,
+[21:59:49]:       "runnables": {
+[21:59:49]:         "kinds": [
+[21:59:49]:           "cargo"
+[21:59:49]:         ]
+[21:59:49]:       },
+[21:59:49]:       "ssr": true,
+[21:59:49]:       "workspaceSymbolScopeKindFiltering": true
+[21:59:49]:     }
+[21:59:49]:   },
+[21:59:49]:   "serverInfo": {
+[21:59:49]:     "name": "rust-analyzer",
+[21:59:49]:     "version": "1.100.1 (20ddd01 2026-11-25)"
+[21:59:49]:   }
+[21:59:49]: }
+[21:59:49]: initialized
+[21:59:49]: response
+[21:59:49]: textDocument/semanticTokens/full
+[21:59:49]: textDocument/semanticTokens/range
+ERROR: "LSP stderr: 2026-12-21T21:59:49.981803198+01:00  WARN notify error: No path was found."
+ERROR: "LSP stderr: 2026-12-21T21:59:50.086237615+01:00  WARN notify error: No path was found."
+[22:00:07]: textDocument/semanticTokens/full
+[22:00:07]: textDocument/semanticTokens/range

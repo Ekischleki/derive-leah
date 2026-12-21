@@ -156,7 +156,7 @@ impl TextBuffer {
             .get(&self.id)
             .and_then(|doc| doc.menu_information.clone())
         {
-            if let Some(last_rect) = *self.last_pos.lock().unwrap() {
+            if let Some(last_rect) = self.last_rect.get() {
                 let y = if self.show_cursor.y < area.height / 2 {
                     menu_area.y + last_rect.y + position.y.saturating_sub(self.scroll.y) as u16 + 1
                 } else {

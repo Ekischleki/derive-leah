@@ -1,8 +1,6 @@
-use std::collections::HashSet;
-
 use crossterm::event::KeyEvent;
 
-use crate::{Context, compositor::Compositor, event::CommandEvent};
+use crate::{compositor::Compositor, event::CommandEvent};
 
 impl Compositor {
     // pub fn update_capture_components(&mut self, ctx: &mut Context) {

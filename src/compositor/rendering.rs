@@ -1,6 +1,6 @@
 use ratatui::{
     buffer::Buffer,
-    layout::{Constraint, Rect, Size},
+    layout::{Constraint, Rect},
     widgets::{Clear, Widget},
 };
 

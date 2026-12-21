@@ -1,8 +1,11 @@
-use std::collections::BTreeMap;
+use std::{any::Any, collections::BTreeMap};
 
 use ratatui::layout::Size;
 
-use crate::components::UIComponentTrait;
+use crate::{
+    components::{UIComponentTrait, buffer::TextBuffer},
+    editor::DocumentId,
+};
 
 mod input_processing;
 mod rendering;
@@ -40,8 +43,20 @@ impl Compositor {
             }
         }
     }
+    pub fn remove_main(&mut self, index: usize) {
+        self.main_components.remove(index);
+    }
     pub fn swap_back(&mut self) {
         let i = self.main_components.len().saturating_sub(1);
         self.main_components.swap(0, i);
+    }
+    pub fn get_buffer_id(&self) -> Option<(usize, DocumentId)> {
+        for (i, comp) in self.main_components.iter().enumerate() {
+            let any_ref: &dyn Any = comp.as_ref();
+            if let Some(tb) = any_ref.downcast_ref::<TextBuffer>() {
+                return Some((i, tb.get_id()));
+            }
+        }
+        None
     }
 }

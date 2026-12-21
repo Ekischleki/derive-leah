@@ -9,7 +9,7 @@ pub struct LogView {
 }
 
 impl UIComponentTrait for LogView {
-    fn is_visible(&self, ctx: &mut crate::Context) -> bool {
+    fn is_visible(&self, _ctx: &mut crate::Context) -> bool {
         true
     }
 
@@ -35,10 +35,10 @@ impl UIComponentTrait for LogView {
         )
         .render(area, buffer);
     }
-    fn captures_input(&self, ctx: &mut crate::Context) -> bool {
+    fn captures_input(&self, _ctx: &mut crate::Context) -> bool {
         true
     }
-    fn redraw(&self, ctx: &mut crate::Context) -> bool {
+    fn redraw(&self, _ctx: &mut crate::Context) -> bool {
         true
     }
     fn kb_input(
